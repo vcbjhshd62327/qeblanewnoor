@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اتجاه القبلة</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Tahoma, sans-serif;
+    background:
+        radial-gradient(circle at top, #173b35 0%, #0b211e 45%, #061412 100%);
+    color: #fff;
+    min-height: 100vh;
+}
+
+header {
+    padding: 22px 15px;
+    text-align: center;
+    background: rgba(0,0,0,.22);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 26px;
+}
+
+header p {
+    margin: 8px 0 0;
+    color: #b8d8d0;
+    font-size: 14px;
+}
+
+.container {
+    width: min(500px, 94%);
+    margin: auto;
+    padding: 20px 0 35px;
+}
+
+.card {
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 24px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.20);
+    backdrop-filter: blur(10px);
+}
+
+.status {
+    text-align: center;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255,255,255,.06);
+    color: #cfe5df;
+    font-size: 14px;
+}
+
+.status.success {
+    color: #8ff0c7;
+}
+
+.status.error {
+    color: #ffaaa0;
+}
+
+.compass-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px 0 25px;
+}
+
+.compass {
+    width: 290px;
+    height: 290px;
+    max-width: 78vw;
+    max-height: 78vw;
+    border-radius: 50%;
+    position: relative;
+    background:
+        radial-gradient(circle, #163f38 0 57%, #0a2824 58% 72%, #061714 73% 100%);
+    border: 7px solid #d4af37;
+    box-shadow:
+        0 0 0 5px rgba(212,175,55,.12),
+        0 15px 45px rgba(0,0,0,.35);
+}
+
+.compass::before {
+    content: "";
+    position: absolute;
+    inset: 15px;
+    border-radius: 50%;
+    border: 1px solid rgba(212,175,55,.45);
+}
+
+.direction {
+    position: absolute;
+    font-weight: bold;
+    font-size: 19px;
+    color: #e7d38a;
+}
+
+.north {
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.south {
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.east {
+    right: 19px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.west {
+    left: 19px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.needle {
+    position: absolute;
+    width: 6px;
+    height: 115px;
+    left: 50%;
+    top: 50%;
+    transform-origin: 50% 100%;
+    transform: translate(-50%, -100%) rotate(0deg);
+    transition: transform .25s ease;
+    z-index: 5;
+}
+
+.needle::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 13px solid transparent;
+    border-right: 13px solid transparent;
+    border-bottom: 70px solid #d4af37;
+}
+
+.needle::after {
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #d4af37;
+    box-shadow: 0 0 15px rgba(212,175,55,.6);
+}
+
+.center-dot {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    border: 5px solid #d4af37;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+}
+
+.kaaba {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    margin-top: 72px;
+    font-size: 20px;
+}
+
+.qibla-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.info-box {
+    text-align: center;
+    padding: 15px 10px;
+    border-radius: 17px;
+    background: rgba(0,0,0,.18);
+}
+
+.info-box .label {
+    color: #a9c8c1;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.info-box .value {
+    color: #e5cf75;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    border: 0;
+    border-radius: 15px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.primary {
+    background: #d4af37;
+    color: #10201d;
+}
+
+.secondary {
+    background: rgba(255,255,255,.09);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.12);
+}
+
+.note {
+    text-align: center;
+    color: #9ebbb5;
+    font-size: 12px;
+    line-height: 1.8;
+    margin-top: 15px;
+}
+
+.loading {
+    display: none;
+    text-align: center;
+    margin-top: 12px;
+    color: #d4af37;
+}
+
+@media (max-width: 380px) {
+    .compass {
+        width: 250px;
+        height: 250px;
+    }
+
+    .needle {
+        height: 95px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🕋 اتجاه القبلة</h1>
+    <p>حدد اتجاه القبلة من موقعك الحالي</p>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <div id="status" class="status">
+            اضغط على زر تحديد موقعي للبدء
+        </div>
+    </div>
+
+    <div class="card">
+
+        <div class="compass-wrapper">
+
+            <div class="compass" id="compass">
+
+                <div class="direction north">N</div>
+                <div class="direction south">S</div>
+                <div class="direction east">E</div>
+                <div class="direction west">W</div>
+
+                <div class="needle" id="needle"></div>
+
+                <div class="center-dot"></div>
+
+                <div class="kaaba">🕋</div>
+
+            </div>
+
+        </div>
+
+        <div class="qibla-info">
+
+            <div class="info-box">
+                <div class="label">اتجاه القبلة</div>
+                <div class="value" id="qiblaDegree">--°</div>
+            </div>
+
+            <div class="info-box">
+                <div class="label">المسافة للكعبة</div>
+                <div class="value" id="distance">--</div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <div class="buttons">
+
+            <button class="primary" onclick="getLocation()">
+                📍 تحديد موقعي
+            </button>
+
+            <button class="secondary" onclick="enableCompass()">
+                🧭 تفعيل البوصلة
+            </button>
+
+        </div>
+
+        <div id="loading" class="loading">
+            جاري تحديد موقعك...
+        </div>
+
+        <div class="note">
+            للحصول على أفضل دقة، فعّل الموقع والبوصلة وأبعد الهاتف عن المعادن والأجهزة المغناطيسية.
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const KAABA_LAT = 21.422487;
+const KAABA_LON = 39.826206;
+
+let userLat = null;
+let userLon = null;
+let qiblaAngle = null;
+let deviceHeading = 0;
+
+/* =========================
+   حساب المسافة
+========================= */
+
+function calculateDistance(lat1, lon1, lat2, lon2) {
+
+    const R = 6371;
+
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+
+    const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(lat1 * Math.PI / 180) *
+        Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) ** 2;
+
+    const c =
+        2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+    return R * c;
+}
+
+
+/* =========================
+   حساب اتجاه القبلة
+========================= */
+
+function calculateQibla(lat, lon) {
+
+    const φ1 = lat * Math.PI / 180;
+    const φ2 = KAABA_LAT * Math.PI / 180;
+
+    const Δλ =
+        (KAABA_LON - lon) * Math.PI / 180;
+
+    const y = Math.sin(Δλ);
+
+    const x =
+        Math.cos(φ1) * Math.tan(φ2) -
+        Math.sin(φ1) * Math.cos(Δλ);
+
+    let angle =
+        Math.atan2(y, x) * 180 / Math.PI;
+
+    angle = (angle + 360) % 360;
+
+    return angle;
+}
+
+
+/* =========================
+   تحديد الموقع
+========================= */
+
+function getLocation() {
+
+    const status = document.getElementById("status");
+    const loading = document.getElementById("loading");
+
+    if (!navigator.geolocation) {
+
+        status.textContent =
+            "جهازك لا يدعم تحديد الموقع.";
+
+        status.className =
+            "status error";
+
+        return;
+    }
+
+    loading.style.display = "block";
+
+    status.textContent =
+        "جاري الحصول على موقعك...";
+
+    status.className =
+        "status";
+
+    navigator.geolocation.getCurrentPosition(
+
+        function(position) {
+
+            userLat =
+                position.coords.latitude;
+
+            userLon =
+                position.coords.longitude;
+
+            qiblaAngle =
+                calculateQibla(userLat, userLon);
+
+            const distance =
+                calculateDistance(
+                    userLat,
+                    userLon,
+                    KAABA_LAT,
+                    KAABA_LON
+                );
+
+            document.getElementById("qiblaDegree")
+                .textContent =
+                Math.round(qiblaAngle) + "°";
+
+            document.getElementById("distance")
+                .textContent =
+                formatDistance(distance);
+
+            status.textContent =
+                "تم تحديد موقعك بنجاح ✓";
+
+            status.className =
+                "status success";
+
+            loading.style.display = "none";
+
+            updateNeedle();
+
+        },
+
+        function(error) {
+
+            loading.style.display = "none";
+
+            let message =
+                "تعذر تحديد موقعك.";
+
+            if (error.code === 1) {
+                message =
+                    "اسمح للتطبيق باستخدام موقعك أولاً.";
+            }
+
+            status.textContent = message;
+            status.className = "status error";
+
+        },
+
+        {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
+        }
+
+    );
+
+}
+
+
+/* =========================
+   تنسيق المسافة
+========================= */
+
+function formatDistance(km) {
+
+    if (km < 1) {
+
+        return Math.round(km * 1000) + " م";
+
+    }
+
+    return Math.round(km).toLocaleString("ar-EG") + " كم";
+}
+
+
+/* =========================
+   البوصلة
+========================= */
+
+function enableCompass() {
+
+    if (
+        typeof DeviceOrientationEvent !== "undefined" &&
+        typeof DeviceOrientationEvent.requestPermission === "function"
+    ) {
+
+        DeviceOrientationEvent
+            .requestPermission()
+            .then(function(permission) {
+
+                if (permission === "granted") {
+
+                    window.addEventListener(
+                        "deviceorientation",
+                        handleOrientation,
+                        true
+                    );
+
+                }
+
+            })
+            .catch(function() {
+
+                alert(
+                    "لم يتم السماح باستخدام البوصلة."
+                );
+
+            });
+
+    } else {
+
+        window.addEventListener(
+            "deviceorientationabsolute",
+            handleOrientation,
+            true
+        );
+
+        window.addEventListener(
+            "deviceorientation",
+            handleOrientation,
+            true
+        );
+
+    }
+
+    document.getElementById("status").textContent =
+        "تم تفعيل البوصلة 🧭";
+}
+
+
+/* =========================
+   قراءة اتجاه الجهاز
+========================= */
+
+function handleOrientation(event) {
+
+    let heading = null;
+
+    if (event.webkitCompassHeading) {
+
+        heading = event.webkitCompassHeading;
+
+    } else if (
+        event.absolute === true &&
+        event.alpha !== null
+    ) {
+
+        heading = 360 - event.alpha;
+
+    } else if (event.alpha !== null) {
+
+        heading = 360 - event.alpha;
+
+    }
+
+    if (heading === null) return;
+
+    deviceHeading =
+        (heading + 360) % 360;
+
+    updateNeedle();
+}
+
+
+/* =========================
+   تحريك سهم القبلة
+========================= */
+
+function updateNeedle() {
+
+    if (qiblaAngle === null) return;
+
+    const rotation =
+        qiblaAngle - deviceHeading;
+
+    document.getElementById("needle")
+        .style.transform =
+        "translate(-50%, -100%) rotate(" +
+        rotation +
+        "deg)";
+
+}
+
+
+/* =========================
+   بدء التطبيق
+========================= */
+
+window.addEventListener("load", function() {
+
+    /*
+       لا نطلب الموقع تلقائياً.
+       المستخدم يضغط على زر تحديد موقعي.
+    */
+
+});
+
+</script>
+
+</body>
+</html>
